@@ -1,0 +1,35 @@
+<html>
+<head>
+<title>Mera Walkie Talkie</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{background:#111; color:white; text-align:center; font-family:sans-serif;}
+.box{background:#222; margin:15px; padding:20px; border-radius:20px;}
+button{padding:15px 25px; font-size:18px; border:none; border-radius:15px; color:white;}
+#talk{background:red; width:200px; height:200px; border-radius:100px; font-size:22px;}
+</style>
+</head>
+<body>
+<h1>📻 MERA WALKIE TALKIE</h1>
+<div class="box">
+<p>Channel: <b id="ch">1</b></p>
+<button style="background:orange;" onclick="changeCh()">CHANNEL BADLO</button>
+</div>
+
+<button id="talk" onmousedown="start()" onmouseup="stop()" ontouchstart="start()" ontouchend="stop()">🎤<br>DABAO OR BOLO</button>
+
+<p id="status">Dabao or Bolo...</p>
+
+<div class="box">
+<button style="background:green;" onclick="alert('Connected!')">CONNECT</button>
+<button style="background:blue;" onclick="alert('Link Copy Ho Gaya!')">SHARE</button>
+</div>
+
+<script>
+let c=1;
+function changeCh(){ c++; if(c>5) c=1; document.getElementById('ch').innerText=c; }
+function start(){ document.getElementById('status').innerText='🔴 BOL RAHE HO...'; document.getElementById('talk').style.background='green'; }
+function stop(){ document.getElementById('status').innerText='Dabao or Bolo...'; document.getElementById('talk').style.background='red'; }
+</script>
+</body>
+</html>
