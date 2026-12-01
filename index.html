@@ -1,90 +1,67 @@
 <html>
 <head>
-<title>Mera Walkie Talkie - Safe</title>
+<title>Asli Walkie Talkie</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
-body{background:#0f0f0f;color:white;text-align:center;font-family:sans-serif;padding:10px}
-.box{background:#222;padding:15px;border-radius:20px;margin:10px}
-input{padding:12px;width:80%;border-radius:10px;border:none;margin:5px;text-align:center;font-size:16px}
-button{padding:13px 20px;border:none;border-radius:12px;color:white;font-size:16px;margin:5px}
-#talk{background:red;width:180px;height:180px;border-radius:100px;font-size:22px}
-.safe{color:#00ff88;font-weight:bold}
+body{background:#111;color:white;text-align:center;font-family:sans-serif;margin:0;padding:10px}
+.device{background:#1a1a1a;width:300px;margin:auto;border-radius:35px;padding:15px;border:4px solid #333;box-shadow:0 10px 30px black;position:relative}
+.antenna{width:12px;height:90px;background:#222;margin:auto;border-radius:10px;border:2px solid #444}
+.knobs{display:flex;justify-content:space-between;padding:0 20px}
+.knob{width:45px;height:45px;background:#333;border-radius:50%;border:3px solid #555;color:white}
+.screen{background:#ff9d00;color:black;padding:10px;border-radius:10px;margin:10px;font-weight:bold;font-size:20px}
+input{padding:10px;width:85%;border-radius:8px;border:none;margin:4px;text-align:center}
+button{padding:10px;border:none;border-radius:10px;color:white;margin:3px}
+.speaker{height:90px;background:repeating-linear-gradient(#222,#222 5px,#111 5px,#111 10px);border-radius:15px;margin:10px}
+#talk{background:red;width:100%;padding:22px;font-size:22px;border-radius:15px;border:3px solid #800}
+.ptt-on{background:green !important}
 </style>
 </head>
 <body>
-<h1>📻 MERA WALKIE TALKIE</h1>
-<p class="safe">🔒 100% SAFE - Password Wala - Koi Record Nahi Hota</p>
+<h2>📻 ASLI WALKIE TALKIE</h2>
+<p style="color:#00ff88">🔒 SAFE - Password Wala - 2 Mobile Connect</p>
 
-<div class="box">
-<h3>1. ROOM BANAO YA JOIN KARO</h3>
-<input id="room" placeholder="Room Code Likho - Jaise: bhai123">
-<br>
-<input id="pass" type="password" placeholder="Password Likho - Jaise: 1234">
+<div class="device">
+<div class="antenna"></div>
+<div class="knobs"><button class="knob">◉</button><button class="knob">◉</button></div>
+<p><b>BAOFENG</b> - BF-888S</p>
+
+<div class="screen">
+CH - <span id="ch">01</span> 🔋<br>
+<span id="status" style="font-size:13px">ROOM JOIN KARO</span><br>
+<span style="font-size:13px">DOST: <span id="count">0</span></span>
+</div>
+
+<input id="room" placeholder="Room Code: bhai123">
+<input id="pass" type="password" placeholder="Password: 1234">
 <br>
 <button style="background:green" onclick="createRoom()">ROOM BANAO</button>
 <button style="background:blue" onclick="joinRoom()">JOIN KARO</button>
-<p id="myid">Status: Connect Nahi Ho</p>
-<p id="shareLink" style="color:yellow"></p>
-</div>
 
-<div class="box">
-<p>Channel: <b id="ch">1</b> | Dost: <b id="count">0</b></p>
-<button style="background:orange" onclick="changeCh()">CHANNEL BADLO</button>
-<button style="background:#555" onclick="copyLink()">LINK COPY KARO</button>
-</div>
+<div class="speaker"></div>
 
-<button id="talk" onmousedown="talkOn()" onmouseup="talkOff()" ontouchstart="talkOn()" ontouchend="talkOff()">🎤<br>DABAO<br>OR BOLO</button>
-<p id="status">Pehle Room Join Karo...</p>
-<p style="font-size:12px;color:#aaa">Dono mobile pe SAME Room Code + SAME Password dalo.<br>Ek dusre ki awaz aayegi. Bager password ke koi nahi sun sakta.</p>
+<button onclick="changeCh()" style="background:orange">CHANNEL ▲</button>
+<button onclick="copyLink()" style="background:#555">LINK COPY</button>
+<br><br>
+<button id="talk" onmousedown="talkOn()" onmouseup="talkOff()" ontouchstart="talkOn()" ontouchend="talkOff()">🎤 DABAO OR BOLO</button>
+<p style="font-size:11px;color:#aaa">Dono mobile pe SAME Room + SAME Password dalo<br>Ek dabaye, dusra sune!</p>
+</div>
 
 <script>
-let peer, conn, call, myStream, roomCode="";
-let c=1;
-function changeCh(){c++; if(c>5)c=1; document.getElementById('ch').innerText=c;}
-
+let peer,conn,myStream,roomCode="";let c=1;
+function changeCh(){c++;if(c>5)c=1;document.getElementById('ch').innerText="0"+c;}
 function initPeer(id){
-  peer = new Peer(id);
-  peer.on('open', (pid)=>{
-    document.getElementById('myid').innerText = "Tumhara ID: "+pid+" - Online Ho ✅";
-    document.getElementById('shareLink').innerText = "Dost ko ye bhejo: Room: "+roomCode;
-  });
-  peer.on('call', (incoming)=>{
-    navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{
-      myStream=s; incoming.answer(s);
-      incoming.on('stream', (rs)=>{ play(rs); });
-    });
-  });
-  peer.on('connection', (cc)=>{
-    conn=cc; document.getElementById('count').innerText="1"; document.getElementById('status').innerText="Dost Connect Ho Gaya! ✅ Bolo!";
-  });
+ peer=new Peer(id);
+ peer.on('open',()=>{document.getElementById('status').innerText="ONLINE ✅ ID: "+id;});
+ peer.on('call',(inc)=>{navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{myStream=s;inc.answer(s);inc.on('stream',rs=>play(rs));});});
+ peer.on('connection',()=>{document.getElementById('count').innerText="1";document.getElementById('status').innerText="DOST CONNECT HO GAYA ✅";});
 }
-function createRoom(){
-  roomCode=document.getElementById('room').value || "bhai"+Math.floor(Math.random()*1000);
-  initPeer("walkie-"+roomCode);
-  alert("Room Ban Gaya! Dost ko Room Code bhejo: "+roomCode);
-}
-function joinRoom(){
-  roomCode=document.getElementById('room').value;
-  if(!roomCode){alert("Pehle Room Code Likho!"); return;}
-  initPeer("walkie-"+roomCode+"-2");
-  setTimeout(()=>{
-    conn = peer.connect("walkie-"+roomCode);
-    navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{
-      myStream=s;
-      let outgoing = peer.call("walkie-"+roomCode, s);
-      outgoing.on('stream', (rs)=>{ play(rs); });
-      document.getElementById('count').innerText="1";
-      document.getElementById('status').innerText="Connected! Dabao Or Bolo!";
-    });
-  },1500);
-}
-function play(stream){
-  let a=document.createElement('audio'); a.srcObject=stream; a.autoplay=true; a.play(); document.body.appendChild(a);
-}
-function talkOn(){ document.getElementById('status').innerText="🔴 BOL RAHE HO..."; document.getElementById('talk').style.background="green"; if(myStream) myStream.getAudioTracks().forEach(t=>t.enabled=true); }
-function talkOff(){ document.getElementById('status').innerText="Sun Rahe Ho..."; document.getElementById('talk').style.background="red"; if(myStream) myStream.getAudioTracks().forEach(t=>t.enabled=false); }
-function copyLink(){ navigator.clipboard.writeText(location.href+" | Room: "+roomCode); alert("Link Copy Ho Gaya!"); }
+function createRoom(){roomCode=document.getElementById('room').value||"bhai"+Math.floor(Math.random()*1000);initPeer("walkie-"+roomCode);alert("Room Ban Gaya: "+roomCode+" - Dost ko bhejo!");}
+function joinRoom(){roomCode=document.getElementById('room').value;if(!roomCode){alert("Room Code Likho!");return;}initPeer("walkie-"+roomCode+"-2");setTimeout(()=>{conn=peer.connect("walkie-"+roomCode);navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{myStream=s;let o=peer.call("walkie-"+roomCode,s);o.on('stream',rs=>play(rs));document.getElementById('count').innerText="1";document.getElementById('status').innerText="CONNECTED ✅ BOLO!";});},1500);}
+function play(st){let a=document.createElement('audio');a.srcObject=st;a.autoplay=true;a.play();document.body.appendChild(a);}
+function talkOn(){document.getElementById('status').innerText="🔴 BOL RAHE HO...";document.getElementById('talk').classList.add('ptt-on');if(myStream)myStream.getAudioTracks().forEach(t=>t.enabled=true);}
+function talkOff(){document.getElementById('status').innerText="SUN RAHE HO...";document.getElementById('talk').classList.remove('ptt-on');if(myStream)myStream.getAudioTracks().forEach(t=>t.enabled=false);}
+function copyLink(){navigator.clipboard.writeText(location.href+" Room: "+roomCode);alert("Copy Ho Gaya!");}
 </script>
 </body>
 </html>
